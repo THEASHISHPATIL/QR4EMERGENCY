@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../../common/middlewares/auth.middleware';
-import { uploadImageMiddleware, uploadImage } from './uploads.controller';
+import { uploadImageMiddleware, uploadImage, rejectOnServerlessFs } from './uploads.controller';
 
 const router = Router();
 
@@ -23,6 +23,6 @@ const router = Router();
  *       201: { description: Public URL of the uploaded image }
  *       400: { description: Invalid or missing file }
  */
-router.post('/', requireAuth, uploadImageMiddleware, uploadImage);
+router.post('/', requireAuth, rejectOnServerlessFs, uploadImageMiddleware, uploadImage);
 
 export default router;

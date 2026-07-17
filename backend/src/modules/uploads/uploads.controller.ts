@@ -7,6 +7,21 @@ import { env } from '../../config/env';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+/**
+ * Vercel's serverless filesystem is read-only outside /tmp, and /tmp is ephemeral and
+ * not shared across instances - writing there wouldn't make the file servable to a later
+ * request anyway. Rather than let multer fail with a confusing raw filesystem error (or
+ * silently return a URL that 404s), fail clearly here. Real support requires switching to
+ * object storage (Supabase Storage / S3 / Vercel Blob) - not wired up yet.
+ */
+export function rejectOnServerlessFs(req: Request, res: Response, next: NextFunction): void {
+  if (process.env.VERCEL) {
+    next(new ApiError(501, 'Image uploads are not available on this deployment yet.'));
+    return;
+  }
+  next();
+}
+
 const storage = multer.diskStorage({
   destination: path.join(__dirname, '../../../public/uploads'),
   filename: (req, file, cb) => {
